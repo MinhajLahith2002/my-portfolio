@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Poppins } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  variable: "--font-sans",
+});
 
 export const metadata: Metadata = {
   title: "MNM.MINHAJ — Software Engineer | Python, TypeScript & AI Tooling",
@@ -17,9 +20,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en">
       <body
-        className={`${inter.variable} ${jetbrainsMono.variable} bg-[#171514] font-sans text-stone-100 antialiased selection:bg-orange-500/30 selection:text-orange-200`}
+        className={`${poppins.variable} bg-[#101010] font-sans text-white antialiased selection:bg-[#009e66]/30 selection:text-emerald-200`}
       >
         {children}
       </body>

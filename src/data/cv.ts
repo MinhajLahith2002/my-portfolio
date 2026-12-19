@@ -2,8 +2,8 @@ export const cvData = {
   name: "MNM.MINHAJ",
   role: "Software Engineering Intern",
   tagline: "Python & TypeScript Developer Tools · APIs · AI-Assisted Development",
-  location: "Sri Lanka · Onsite / Hybrid / Remote (UTC+5:30)",
-  availability: "Open to Onsite, Hybrid & Remote · Berlin Time Overlap · Full-Time",
+  location: "Sri Lanka (UTC+5:30)",
+  availability: "Open to Onsite, Hybrid & Remote · Full-Time",
   email: "minhajse2023@gmail.com",
   phone: "+94 77 611 3167",
   linkedin: "https://linkedin.com",
@@ -12,7 +12,7 @@ export const cvData = {
     "Final-year IT undergraduate and hands-on software engineer with 6 months of internship experience shipping 5 enterprise-grade projects. Strong in Python, TypeScript, Node.js, FastAPI, REST APIs, and Git-based developer workflows. Experienced in building automation/API integrations, debugging production issues with logs and reproducible tests, and using AI coding tools critically while owning all submitted code.",
   stats: [
     { label: "Enterprise Projects Shipped", value: "5+" },
-    { label: "Internship Experience", value: "6 Mos" },
+    { label: "Experience", value: "2+ Years" },
     { label: "ML Fraud Precision", value: "96.4%" },
     { label: "Concurrent Intents Tested", value: "10k+" },
   ],
@@ -25,7 +25,7 @@ export const cvData = {
     {
       role: "Software Engineer Intern",
       company: "Gamage Recruiters",
-      period: "6 months",
+      period: "2+ years",
       githubUrl: "https://github.com",
       highlights: [
         "Delivered 5 enterprise-grade full-stack projects in 6 months, taking features from requirements and database design through implementation, testing, and deployment.",
