@@ -329,10 +329,6 @@ export default function Home() {
                           <span className="text-neutral-400">From: </span>
                           <span className="font-medium text-white">{cvData.location}</span>
                         </div>
-                        <div>
-                          <span className="text-neutral-400">Availability: </span>
-                          <span className="font-medium text-white">Full-Time (3–6 Mos)</span>
-                        </div>
                       </div>
 
                       <div className="mt-7 flex flex-wrap gap-3">
@@ -458,7 +454,8 @@ export default function Home() {
                     {/* Experience */}
                     <div>
                       <h3 className="mb-6 text-xl font-bold text-white">Experience</h3>
-                      {cvData.experience.map((exp) => (
+                      <div className="space-y-4">
+                        {cvData.experience.map((exp) => (
                         <div
                           key={exp.company}
                           className="border-l-2 border-[#009e66] bg-[#161616] p-6"
@@ -482,7 +479,8 @@ export default function Home() {
                             ))}
                           </ul>
                         </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
                   </div>
 
@@ -650,8 +648,7 @@ export default function Home() {
                         Contact Info
                       </h3>
                       <p className="text-xs leading-relaxed text-neutral-400">
-                        {cvData.availability}. Always available for freelance or
-                        full-time software engineering opportunities.
+                        {cvData.availability}.
                       </p>
 
                       <div className="space-y-4 text-sm">

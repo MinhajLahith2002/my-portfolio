@@ -9,9 +9,9 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "MNM.MINHAJ — Software Engineer | Python, TypeScript & AI Tooling",
+  title: "MNM.MINHAJ — Software Engineer | Python, TypeScript & Full-Stack Development",
   description:
-    "Portfolio of MNM.MINHAJ, Software Engineering Intern specializing in Python, TypeScript, FastAPI, REST APIs, and AI-assisted development.",
+    "Portfolio of MNM.MINHAJ, Software Engineer and Full Stack Developer specializing in Python, TypeScript, FastAPI, REST APIs, and AI-assisted development.",
 };
 
 export default function RootLayout({

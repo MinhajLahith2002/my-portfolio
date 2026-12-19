@@ -1,18 +1,18 @@
 export const cvData = {
   name: "MNM.MINHAJ",
-  role: "Software Engineering Intern",
+  role: "Software Engineer",
   tagline: "Python & TypeScript Developer Tools · APIs · AI-Assisted Development",
   location: "Sri Lanka (UTC+5:30)",
-  availability: "Open to Onsite, Hybrid & Remote · Full-Time",
+  availability: "Seeking Full-Time Software Engineer / Full Stack Developer Opportunities · Onsite / Hybrid / Remote",
   email: "minhajse2023@gmail.com",
   phone: "+94 77 611 3167",
   linkedin: "https://linkedin.com",
   github: "https://github.com",
   summary:
-    "Final-year IT undergraduate and hands-on software engineer with 6 months of internship experience shipping 5 enterprise-grade projects. Strong in Python, TypeScript, Node.js, FastAPI, REST APIs, and Git-based developer workflows. Experienced in building automation/API integrations, debugging production issues with logs and reproducible tests, and using AI coding tools critically while owning all submitted code.",
+    "IT undergraduate with 2+ years of academic software development experience and 8 months of internship experience at Gamage Recruiters. Shipped 5 enterprise-grade projects and built expertise in Python, TypeScript, Node.js, FastAPI, REST APIs, and Git-based developer workflows. Experienced in building automation/API integrations, debugging production issues with logs and reproducible tests, and using AI coding tools critically while owning all submitted code.",
   stats: [
     { label: "Enterprise Projects Shipped", value: "5+" },
-    { label: "Experience", value: "2+ Years" },
+    { label: "Academic Experience", value: "2+ Years" },
     { label: "ML Fraud Precision", value: "96.4%" },
     { label: "Concurrent Intents Tested", value: "10k+" },
   ],
@@ -25,13 +25,23 @@ export const cvData = {
     {
       role: "Software Engineer Intern",
       company: "Gamage Recruiters",
-      period: "2+ years",
+      period: "8 months",
       githubUrl: "https://github.com",
       highlights: [
-        "Delivered 5 enterprise-grade full-stack projects in 6 months, taking features from requirements and database design through implementation, testing, and deployment.",
+        "Delivered 5 enterprise-grade full-stack projects, taking features from requirements and database design through implementation, testing, and deployment.",
         "Built REST APIs, integrated third-party services, implemented JWT/RBAC authentication, fixed bugs, and participated in code reviews.",
         "Used AI coding assistants to accelerate development, test generation, and debugging while critically reviewing and owning all shipped code.",
         "Collaborated in a remote Agile team using Git branching workflows and maintained clear technical documentation.",
+      ],
+    },
+    {
+      role: "Academic Software Development",
+      company: "Sri Lanka Institute of Information Technology (SLIIT)",
+      period: "2+ years",
+      githubUrl: "https://github.com",
+      highlights: [
+        "Applied software engineering concepts through academic projects, from requirements and database design to implementation and testing.",
+        "Developed full-stack applications and backend services using technologies including React, Next.js, TypeScript, Node.js, Python, and FastAPI.",
       ],
     },
   ],
