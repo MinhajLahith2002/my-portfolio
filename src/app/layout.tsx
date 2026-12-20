@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   title: "MNM.MINHAJ — Software Engineer | Python, TypeScript & Full-Stack Development",
   description:
     "Portfolio of MNM.MINHAJ, Software Engineer and Full Stack Developer specializing in Python, TypeScript, FastAPI, REST APIs, and AI-assisted development.",
+  icons: {
+    icon: "/profile.jpg",
+  },
 };
 
 export default function RootLayout({

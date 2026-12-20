@@ -10,6 +10,7 @@ import {
   Code2,
   Cpu,
   Database,
+  LoaderCircle,
   Mail,
   MapPin,
   Menu,
@@ -28,6 +29,8 @@ const typingRoles = [
   "Full Stack Developer",
 ];
 
+const formspreeEndpoint = process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT;
+
 const skillBars = [
   { name: "Python & FastAPI", level: 92 },
   { name: "TypeScript & Node.js", level: 90 },
@@ -37,22 +40,85 @@ const skillBars = [
   { name: "LLM Function Calling & AI Workflows", level: 88 },
 ];
 
-const projectCategories = ["All", "AI / ML", "APIs & Backend", "Full-Stack"];
-
-const categorizedProjects = [
-  {
-    ...cvData.projects[0],
-    category: "AI / ML",
-  },
-  {
-    ...cvData.projects[1],
-    category: "APIs & Backend",
-  },
-  {
-    ...cvData.projects[2],
-    category: "Full-Stack",
-  },
+const projectCategories = [
+  "All",
+  "AI & ML",
+  "Data Science",
+  "Backend & APIs",
+  "Web & Full-Stack",
+  "Mobile Apps",
 ];
+
+const projectFocusAreas: Partial<Record<string, string[]>> = {
+  "AI-Powered Multi-Branch Retail POS & Inventory Management System": [
+    "AI & ML",
+    "Backend & APIs",
+    "Web & Full-Stack",
+  ],
+  "Real-Time Payment Gateway & Behavioral Analytics": [
+    "AI & ML",
+    "Backend & APIs",
+  ],
+  "OrbitDrop — NASA Satellite Data Platform": [
+    "Backend & APIs",
+    "Web & Full-Stack",
+  ],
+  "Smart Campus Operations Hub": ["Backend & APIs", "Web & Full-Stack"],
+  "MediBridge Care — Student Health & Wellness Portal": [
+    "Backend & APIs",
+    "Web & Full-Stack",
+  ],
+  "Student Management System": ["Backend & APIs", "Web & Full-Stack"],
+  "Restaurant Profit Prediction — Linear Regression": ["Data Science"],
+  "Airline Tweet Sentiment Analysis": ["AI & ML", "Data Science"],
+  "Salary Prediction with Regression Models": ["Data Science"],
+  "AI Trip Planner": ["AI & ML", "Backend & APIs", "Web & Full-Stack"],
+  "ReTechX — E-Waste Management Platform": ["Web & Full-Stack"],
+  "QuickShow — Movie Booking Platform": ["Backend & APIs", "Web & Full-Stack"],
+  "QuickBlog — AI-Assisted Blogging Platform": [
+    "AI & ML",
+    "Backend & APIs",
+    "Web & Full-Stack",
+  ],
+  "Breathe — Student Mental Wellness App": [
+    "Mobile Apps",
+    "Backend & APIs",
+    "AI & ML",
+  ],
+  "ServiQ — Local Services Marketplace": [
+    "Web & Full-Stack",
+    "Backend & APIs",
+  ],
+  "Smart Employee Management System": [
+    "Web & Full-Stack",
+    "Backend & APIs",
+  ],
+  "HealthBridge — Healthcare Management Platform": [
+    "Web & Full-Stack",
+    "Backend & APIs",
+  ],
+};
+
+const categorizedProjects = cvData.projects.map((project) => {
+  const focusAreas = projectFocusAreas[project.title];
+  if (!focusAreas) {
+    throw new Error(`Missing technical focus classification for "${project.title}"`);
+  }
+  return { ...project, focusAreas };
+});
+
+const projectTypeOptions = [
+  { value: "all", label: "All Projects" },
+  { value: "academic", label: "Academic Projects" },
+  { value: "industry", label: "Industry Projects" },
+  { value: "personal", label: "Personal Projects" },
+];
+
+const projectTypeLabels: Record<string, string> = {
+  academic: "Academic Project",
+  industry: "Industry Project",
+  personal: "Personal Project",
+};
 
 function SectionHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
@@ -74,37 +140,45 @@ export default function Home() {
   const [activeModal, setActiveModal] = useState<ModalSection>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [portfolioFilter, setPortfolioFilter] = useState("All");
+  const [projectTypeFilter, setProjectTypeFilter] = useState("all");
   const [roleIndex, setRoleIndex] = useState(0);
   const [displayText, setDisplayText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [contactStatus, setContactStatus] = useState<
+    "idle" | "sending" | "success" | "error"
+  >("idle");
 
   useEffect(() => {
     const current = typingRoles[roleIndex];
+    const isComplete = !isDeleting && displayText === current;
     const timeout = setTimeout(
       () => {
-        if (!isDeleting) {
-          setDisplayText(current.slice(0, displayText.length + 1));
-          if (displayText.length + 1 === current.length) {
-            setTimeout(() => setIsDeleting(true), 1400);
-          }
-        } else {
-          setDisplayText(current.slice(0, displayText.length - 1));
-          if (displayText.length === 0) {
+        if (isComplete) {
+          setIsDeleting(true);
+        } else if (isDeleting) {
+          if (displayText.length === 1) {
+            setDisplayText("");
             setIsDeleting(false);
             setRoleIndex((prev) => (prev + 1) % typingRoles.length);
+          } else {
+            setDisplayText(current.slice(0, displayText.length - 1));
           }
+        } else {
+          setDisplayText(current.slice(0, displayText.length + 1));
         }
       },
-      isDeleting ? 45 : 85
+      isComplete ? 1400 : isDeleting ? 45 : 85
     );
     return () => clearTimeout(timeout);
   }, [displayText, isDeleting, roleIndex]);
 
-  const filteredProjects =
-    portfolioFilter === "All"
-      ? categorizedProjects
-      : categorizedProjects.filter((p) => p.category === portfolioFilter);
+  const filteredProjects = categorizedProjects.filter(
+    (project) =>
+      (projectTypeFilter === "all" ||
+        project.type === projectTypeFilter) &&
+      (portfolioFilter === "All" ||
+        project.focusAreas.includes(portfolioFilter))
+  );
 
   const navItems: { id: Exclude<ModalSection, null>; label: string }[] = [
     { id: "about", label: "About" },
@@ -515,33 +589,66 @@ export default function Home() {
                     title="Portfolio"
                   />
 
-                  {/* Filter Tabs */}
-                  <div className="mb-10 flex flex-wrap justify-center gap-6">
-                    {projectCategories.map((cat) => (
+                  {/* Project Type Filters */}
+                  <p className="mb-3 text-center text-xs font-medium uppercase tracking-wider text-neutral-500">
+                    Project Type
+                  </p>
+                  <div className="mb-6 flex flex-wrap justify-center gap-6">
+                    {projectTypeOptions.map((type) => (
                       <button
-                        key={cat}
-                        onClick={() => setPortfolioFilter(cat)}
+                        key={type.value}
+                        onClick={() => setProjectTypeFilter(type.value)}
                         className={`pb-1.5 text-sm font-medium transition-colors ${
-                          portfolioFilter === cat
+                          projectTypeFilter === type.value
                             ? "border-b-2 border-[#009e66] text-[#009e66]"
                             : "text-neutral-400 hover:text-white"
                         }`}
                       >
-                        {cat}
+                        {type.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Technical Focus Filters */}
+                  <p className="mb-3 text-center text-xs font-medium uppercase tracking-wider text-neutral-500">
+                    Technical Focus
+                  </p>
+                  <div className="mb-10 flex flex-wrap justify-center gap-6">
+                    {projectCategories.map((category) => (
+                      <button
+                        key={category}
+                        onClick={() => setPortfolioFilter(category)}
+                        className={`pb-1.5 text-sm font-medium transition-colors ${
+                          portfolioFilter === category
+                            ? "border-b-2 border-[#009e66] text-[#009e66]"
+                            : "text-neutral-400 hover:text-white"
+                        }`}
+                      >
+                        {category}
                       </button>
                     ))}
                   </div>
 
                   <div className="grid gap-6 md:grid-cols-2">
-                    {filteredProjects.map((project) => (
+                    {filteredProjects.length === 0 ? (
+                      <p className="text-center text-sm text-neutral-400 md:col-span-2">
+                        No projects in this category yet.
+                      </p>
+                    ) : (
+                      filteredProjects.map((project) => (
                       <div
                         key={project.title}
                         className="flex flex-col justify-between rounded-xl border border-neutral-800 bg-[#161616] p-6"
                       >
                         <div>
-                          <span className="inline-block rounded-full bg-[#009e66]/15 px-3 py-0.5 text-[11px] font-medium text-[#009e66]">
-                            {project.badge}
-                          </span>
+                          <div className="flex flex-wrap gap-2">
+                            <span className="inline-block rounded-full bg-[#009e66]/15 px-3 py-0.5 text-[11px] font-medium text-[#009e66]">
+                              {projectTypeLabels[project.type]}
+                            </span>
+                            <span className="inline-block rounded-full bg-neutral-800 px-3 py-0.5 text-[11px] font-medium text-neutral-300">
+                              {project.badge}
+                            </span>
+                          </div>
                           <h3 className="mt-3 text-lg font-semibold text-white">
                             {project.title}
                           </h3>
@@ -582,7 +689,8 @@ export default function Home() {
                           ))}
                         </div>
                       </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </div>
               )}
@@ -597,50 +705,138 @@ export default function Home() {
 
                   <div className="grid gap-10 md:grid-cols-12">
                     {/* Message Me Form */}
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        setSent(true);
+                    <AnimatePresence mode="wait" initial={false}>
+                      {contactStatus === "success" ? (
+                        <motion.div
+                          key="contact-success"
+                          initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          transition={{ duration: 0.25, ease: "easeOut" }}
+                          role="status"
+                          aria-live="polite"
+                          className="flex flex-col items-start justify-center gap-4 md:col-span-7"
+                        >
+                          <CheckCircle2 className="h-10 w-10 text-[#009e66]" />
+                          <div>
+                            <h3 className="text-lg font-semibold text-white">
+                              Message sent successfully
+                            </h3>
+                            <p className="mt-2 text-sm text-neutral-400">
+                              Thanks for reaching out. I&apos;ll get back to you soon.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setContactStatus("idle")}
+                            className="inline-flex items-center gap-2 rounded-full bg-[#009e66] px-7 py-3 text-sm font-medium text-white hover:bg-[#008556]"
+                          >
+                            Send another message
+                          </button>
+                        </motion.div>
+                      ) : (
+                    <motion.form
+                      key="contact-form"
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.25, ease: "easeOut" }}
+                      onSubmit={async (event) => {
+                        event.preventDefault();
+                        const form = event.currentTarget;
+                        if (!formspreeEndpoint) {
+                          setContactStatus("error");
+                          return;
+                        }
+
+                        setContactStatus("sending");
+                        try {
+                          const response = await fetch(formspreeEndpoint, {
+                            method: "POST",
+                            headers: { Accept: "application/json" },
+                            body: new FormData(form),
+                          });
+                          if (!response.ok) {
+                            throw new Error("Formspree rejected the submission");
+                          }
+
+                          form.reset();
+                          setContactStatus("success");
+                        } catch {
+                          setContactStatus("error");
+                        }
                       }}
                       className="space-y-4 md:col-span-7"
                     >
                       <h3 className="text-lg font-semibold text-white">
                         Message Me
                       </h3>
+                      <p className="text-xs text-neutral-400">
+                        All fields are required. Please enter a valid email address.
+                      </p>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <input
                           type="text"
+                          name="name"
                           required
-                          placeholder="Name"
+                          placeholder="Name *"
+                          autoComplete="name"
                           className="w-full rounded-md border border-neutral-800 bg-[#161616] px-4 py-3 text-sm text-white placeholder-neutral-500 focus:border-[#009e66] focus:outline-none"
                         />
                         <input
                           type="email"
+                          name="email"
                           required
-                          placeholder="Email"
+                          placeholder="Email *"
+                          autoComplete="email"
+                          title="Enter a valid email address."
                           className="w-full rounded-md border border-neutral-800 bg-[#161616] px-4 py-3 text-sm text-white placeholder-neutral-500 focus:border-[#009e66] focus:outline-none"
                         />
                       </div>
                       <input
                         type="text"
+                        name="subject"
                         required
-                        placeholder="Subject"
+                        placeholder="Subject *"
                         className="w-full rounded-md border border-neutral-800 bg-[#161616] px-4 py-3 text-sm text-white placeholder-neutral-500 focus:border-[#009e66] focus:outline-none"
                       />
                       <textarea
                         rows={5}
+                        name="message"
                         required
-                        placeholder="Message"
+                        placeholder="Message *"
                         className="w-full rounded-md border border-neutral-800 bg-[#161616] px-4 py-3 text-sm text-white placeholder-neutral-500 focus:border-[#009e66] focus:outline-none"
                       />
+                      {contactStatus === "error" && (
+                        <p role="alert" className="text-sm text-red-400">
+                          {formspreeEndpoint
+                            ? "We couldn't send your message. Please try again or email me directly."
+                            : "The contact form is not configured yet. Please email me directly."}
+                        </p>
+                      )}
+                      {!formspreeEndpoint && (
+                        <p className="text-sm text-neutral-400">
+                          The contact form is temporarily unavailable. Please email me directly.
+                        </p>
+                      )}
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-2 rounded-full bg-[#009e66] px-7 py-3 text-sm font-medium text-white hover:bg-[#008556]"
+                        disabled={!formspreeEndpoint || contactStatus === "sending"}
+                        className="inline-flex items-center gap-2 rounded-full bg-[#009e66] px-7 py-3 text-sm font-medium text-white hover:bg-[#008556] disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        <Send className="h-4 w-4" />
-                        {sent ? "Message Sent!" : "Send Message"}
+                        {contactStatus === "sending" ? (
+                          <LoaderCircle
+                            className="h-4 w-4 animate-spin"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Send className="h-4 w-4" />
+                        )}
+                        {contactStatus === "sending" ? "Sending..." : "Send Message"}
                       </button>
-                    </form>
+                    </motion.form>
+                      )}
+                    </AnimatePresence>
 
                     {/* Contact Info */}
                     <div className="space-y-6 md:col-span-5">
